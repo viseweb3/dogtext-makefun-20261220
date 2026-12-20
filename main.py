@@ -1,20 +1,38 @@
-"""The Funniest Text Your Dog Would Send You: one line, at most 160 characters.
+"""Dog text entry.
 
-Pure dog priorities in texting voice: vacuum threat, escaped mailman, a hostage shoe, and cheese-plus-lawyer demands.
+Written the way a dog would text: lowercase, urgent, and ranked by
+dog priorities. The vacuum is a threat, the mailman got away, a shoe
+is leverage, and the demands are cheese plus legal counsel.
 """
 
-import os
+from pathlib import Path
 
-ENTRY = 'emergency update: vacuum awake, mailman escaped, one shoe taken hostage. send cheese and a lawyer, I regret nothing'
+DOG_REPORT = [
+    "emergency update: vacuum awake,",
+    "mailman escaped,",
+    "one shoe taken hostage.",
+    "send cheese and a lawyer,",
+    "I regret nothing",
+]
+LIMIT = 160
 
 
-def main() -> None:
-    assert 1 <= len(ENTRY) <= 160, len(ENTRY)
-    assert "\n" not in ENTRY
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as fh:
-        fh.write(ENTRY)
+def compose_text() -> str:
+    text = " ".join(DOG_REPORT)
+    if not 1 <= len(text) <= LIMIT:
+        raise ValueError(f"dog text is {len(text)} characters, limit {LIMIT}")
+    if "\n" in text:
+        raise ValueError("dog text must stay on one line")
+    if "cheese" not in text:
+        raise ValueError("a dog text without a cheese demand is not finished")
+    return text
+
+
+def deliver() -> None:
+    target = Path("/output/entry.txt")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(compose_text(), encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    deliver()
